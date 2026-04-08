@@ -1,87 +1,112 @@
-# Welcome to React Router!
+# Kanban Board — Todo List Application
 
-A modern, production-ready template for building full-stack React applications using React Router.
-
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+A responsive Kanban-style todo list application built with React, TypeScript, and Tailwind CSS. No UI/component libraries used — all components are custom-built.
 
 ## Features
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+- **Kanban columns** — add, rename, delete, and reorder columns via drag & drop
+- **Tasks** — add, edit (double-click), delete, and mark as complete/incomplete
+- **Drag & drop** — reorder tasks within a column and move them across columns (powered by [Pragmatic Drag & Drop](https://atlassian.design/components/pragmatic-drag-and-drop/))
+- **Multi-select** — checkbox selection, Shift+Click range select, "Select all" per column
+- **Bulk actions** — complete, mark incomplete, delete, or move selected tasks to another column
+- **Search** — real-time search with text highlighting; smart/fuzzy matching for similar results
+- **Filter** — filter tasks by status: All / Active / Completed
+- **Persistence** — board state is saved to `localStorage` and survives page refreshes
+- **Responsive** — works on desktop and mobile; horizontal scroll for columns on smaller screens
+- **Dark mode** — automatic via `prefers-color-scheme`
+
+## Tech Stack
+
+| Layer          | Technology                                       |
+| -------------- | ------------------------------------------------ |
+| Framework      | React 19 + React Router 7 (SPA mode)             |
+| Language       | TypeScript (strict)                               |
+| Styling        | Tailwind CSS v4                                   |
+| State          | Zustand with `persist` middleware                 |
+| Drag & Drop    | @atlaskit/pragmatic-drag-and-drop                 |
+| Build          | Vite 8                                            |
 
 ## Getting Started
 
-### Installation
+### Prerequisites
 
-Install the dependencies:
+- **Node.js** >= 20 (tested with v22)
+- **npm** >= 10
+
+### Install & Run
 
 ```bash
+# Install dependencies
 npm install
-```
 
-### Development
-
-Start the development server with HMR:
-
-```bash
+# Start development server
 npm run dev
 ```
 
-Your application will be available at `http://localhost:5173`.
+The app will be available at **http://localhost:5173**.
 
-## Building for Production
-
-Create a production build:
+### Build for Production
 
 ```bash
 npm run build
 ```
 
-## Deployment
+The static SPA output is generated in `build/client/`.
 
-### Docker Deployment
-
-To build and run using Docker:
+### Type Checking
 
 ```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
+npm run typecheck
 ```
 
-The containerized application can be deployed to any platform that supports Docker, including:
+## Architecture
 
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
+```mermaid
+graph TD
+    Home["Home (route)"] --> Toolbar["Toolbar"]
+    Home --> BoardComp["Board"]
+    Toolbar --> SearchBar["SearchBar"]
+    Toolbar --> FilterBar["FilterBar"]
+    Toolbar --> BulkActions["BulkActions"]
+    BoardComp --> ColumnComp["Column (x N)"]
+    ColumnComp --> ColumnHeader["ColumnHeader"]
+    ColumnComp --> TaskList["TaskList"]
+    ColumnComp --> AddTaskForm["AddTaskForm"]
+    TaskList --> TaskCard["TaskCard (x M)"]
+    BoardComp --> AddColumnBtn["AddColumnButton"]
+    ZustandStore["Zustand Store + persist"] -.-> Home
+    ZustandStore -.-> BoardComp
+    ZustandStore -.-> ColumnComp
+    ZustandStore -.-> TaskCard
 ```
 
-## Styling
+## Project Structure
 
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.
+```
+app/
+├── components/          # All UI components (custom, no libraries)
+│   ├── Board.tsx        # Main board with DnD monitor
+│   ├── Column.tsx       # Column with tasks, filtering, DnD
+│   ├── ColumnHeader.tsx # Column title, select all, menu
+│   ├── TaskCard.tsx     # Task card with DnD, edit, toggle
+│   ├── AddTaskForm.tsx  # Inline task creation form
+│   ├── AddColumnButton.tsx
+│   ├── Toolbar.tsx      # Top bar (search + filter + bulk actions)
+│   ├── SearchBar.tsx    # Debounced search input
+│   ├── FilterBar.tsx    # All / Active / Completed filter
+│   ├── BulkActions.tsx  # Actions for selected tasks
+│   ├── HighlightText.tsx# Search match highlighting
+│   ├── ConfirmDialog.tsx# Delete confirmation modal
+│   └── DropdownPortal.tsx# Portal-based dropdown (escapes overflow)
+├── store/
+│   └── boardStore.ts    # Zustand store (board + UI state)
+├── types/
+│   └── board.ts         # TypeScript interfaces
+├── utils/
+│   ├── id.ts            # Unique ID generation
+│   └── search.ts        # Smart search & match highlighting
+├── routes/
+│   └── home.tsx         # Main route
+├── root.tsx             # App shell
+└── app.css              # Global styles + Tailwind
+```
